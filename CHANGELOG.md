@@ -5,6 +5,14 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.2.2] - 2026-12-17
+
+### Changed
+- Updated dependencies: rusqlite 0.44.0 (bundled SQLite 3.55.0), clap 4.6.10,
+  serde_json 1.0.157, tokio 1.54.1, regex 1.13.2.
+- Comment-only queries now return the message `"empty query"`, like blank queries. The
+  `error_code` is still 21 (`SQLITE_MISUSE`).
+
 ## [0.2.1] - 2026-11-19
 
 ### Changed
@@ -54,6 +62,7 @@ config-compatible with it (same protocol, same JSON config keys, same on-disk fi
 - Unit tests and end-to-end protocol tests; GitHub Actions CI.
 - `#![forbid(unsafe_code)]` across the crate and example.
 
+[0.2.2]: https://github.com/miroslavbaudys/sqlite-server-rs/compare/v0.2.1...v0.2.2
 [0.2.1]: https://github.com/miroslavbaudys/sqlite-server-rs/compare/v0.2.0...v0.2.1
 [0.2.0]: https://github.com/miroslavbaudys/sqlite-server-rs/compare/v0.1.1...v0.2.0
 [0.1.1]: https://github.com/miroslavbaudys/sqlite-server-rs/compare/v0.1.0...v0.1.1
