@@ -120,7 +120,7 @@ impl RequestHandler {
 
         // Column order as written in the SELECT (rows are emitted as objects whose keys
         // serialize alphabetically; this list preserves the original order).
-        let columns: Vec<String> = stmt.column_names().iter().map(|s| s.to_string()).collect();
+        let columns: Vec<String> = stmt.column_names().map(str::to_string).collect();
 
         let mut rows_data: Vec<Value> = Vec::new();
         let mut rows = stmt.query([]).map_err(map_sqlite_err)?;
@@ -274,10 +274,12 @@ fn to_hex(bytes: &[u8]) -> String {
 fn map_sqlite_err(err: rusqlite::Error) -> (i64, String) {
     match err {
         rusqlite::Error::SqliteFailure(ffi_err, message) => {
-            let primary_code = (ffi_err.extended_code & 0xff) as i64;
+            let primary_code = (ffi_err.extended_code.get() & 0xff) as i64;
             let message = message.unwrap_or_else(|| ffi_err.to_string());
             (primary_code, message)
         }
+        // Comment-only SQL compiles to no statement; same report as an empty query.
+        rusqlite::Error::Empty => (SQLITE_MISUSE, "empty query".to_string()),
         // Non-SQLite errors (e.g. encoding issues) fall back to SQLITE_ERROR (1).
         other => (1, other.to_string()),
     }
@@ -522,6 +524,11 @@ mod tests {
 
         // Empty query -> SQLITE_MISUSE (21) "empty query".
         let r = handler.handle_request(r#"{"cmd":"QUERY","db":"a.db","query":"   "}"#);
+        assert_eq!(r["error_code"], json!(21));
+        assert_eq!(r["error_message"], json!("empty query"));
+
+        // Comment-only query is reported the same way.
+        let r = handler.handle_request(r#"{"cmd":"QUERY","db":"a.db","query":"-- nothing"}"#);
         assert_eq!(r["error_code"], json!(21));
         assert_eq!(r["error_message"], json!("empty query"));
 
